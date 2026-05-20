@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Happy Birthday Seangly 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --rose: #e8a0b0;
+    --deep-rose: #c2607a;
+    --gold: #d4a853;
+  }
+
+  html, body {
+    background: #1a0a10;
+    font-family: 'Lato', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── INTRO ── */
+  #intro {
+    position: fixed; inset: 0;
+    background: #1a0a10;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    transition: opacity 1.2s ease, visibility 1.2s;
+    padding: 20px;
+  }
+  #intro.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  .envelope {
+    width: min(200px, 55vw);
+    height: min(133px, 37vw);
+    cursor: pointer;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px rgba(232,160,176,0.4));
+    -webkit-user-select: none; user-select: none;
+  }
+  .envelope svg { width: 100%; height: 100%; }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .tap-hint {
+    color: rgba(255,255,255,0.5);
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 28px;
+    animation: pulse 2s ease-in-out infinite;
+    text-align: center;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  /* ── PETALS ── */
+  .petals-container { position: fixed; inset: 0; pointer-events: none; z-index: 99; display: none; }
+  .petals-container.active { display: block; }
+  .petal {
+    position: absolute; top: -40px;
+    border-radius: 50% 10% 50% 10%;
+    opacity: 0;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0.9; }
+    100% { transform: translateY(110vh) rotate(720deg) translateX(60px); opacity: 0; }
+  }
+
+  /* ── SPARKLE CANVAS ── */
+  #particles { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+
+  /* ── STARS ── */
+  .star {
+    position: fixed; width: 2px; height: 2px;
+    background: white; border-radius: 50%;
+    pointer-events: none; z-index: 0;
+    animation: twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle { 0%,100%{opacity:0.15} 50%{opacity:0.9} }
+
+  /* ── MAIN CARD ── */
+  #card {
+    position: relative; z-index: 10;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    opacity: 0; transition: opacity 1.5s ease;
+    padding-bottom: 80px;
+  }
+  #card.visible { opacity: 1; }
+
+  /* ── HERO ── */
+  .hero {
+    width: 100%; min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative;
+    padding: 50px 20px 70px;
+    gap: 0;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 40%, #3d0e1e 0%, #1a0a10 70%);
+    z-index: 0;
+  }
+
+  /* Photo — responsive circle */
+  .photo-frame {
+    position: relative; z-index: 2;
+    width: min(200px, 55vw);
+    height: min(200px, 55vw);
+    border-radius: 50%;
+    border: 3px solid var(--rose);
+    box-shadow: 0 0 0 6px rgba(232,160,176,0.15), 0 0 50px rgba(232,160,176,0.3);
+    overflow: hidden;
+    margin-bottom: 32px;
+    animation: glow 3s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes glow {
+    0%,100% { box-shadow: 0 0 0 6px rgba(232,160,176,0.15), 0 0 50px rgba(232,160,176,0.3); }
+    50% { box-shadow: 0 0 0 10px rgba(232,160,176,0.25), 0 0 90px rgba(232,160,176,0.5); }
+  }
+  .photo-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-placeholder {
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #3d1525, #6b2040);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.5);
+    font-size: 11px; text-align: center; padding: 16px; line-height: 1.6;
+  }
+  .photo-placeholder span { font-size: 28px; display: block; margin-bottom: 6px; }
+
+  /* Hero text */
+  .hero-text { position: relative; z-index: 2; text-align: center; padding: 0 12px; }
+
+  .happy {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    color: var(--rose); font-size: clamp(14px, 4.5vw, 22px);
+    letter-spacing: 4px; text-transform: uppercase;
+    opacity: 0; animation: slideUp 1s ease forwards 0.3s;
+  }
+  .birthday-text {
+    font-family: 'Playfair Display', serif; font-weight: 700;
+    color: #fff; font-size: clamp(44px, 14vw, 90px);
+    line-height: 1; opacity: 0; animation: slideUp 1s ease forwards 0.6s;
+    text-shadow: 0 0 60px rgba(232,160,176,0.4);
+  }
+  .name-text {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    color: var(--gold); font-size: clamp(24px, 8vw, 52px);
+    opacity: 0; animation: slideUp 1s ease forwards 0.9s; margin-top: 4px;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .divider {
+    width: 70px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--rose), transparent);
+    margin: 22px auto; opacity: 0; animation: fadeIn 1s ease forwards 1.2s;
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .tagline {
+    color: rgba(255,255,255,0.6); font-size: 13px;
+    letter-spacing: 2px; text-transform: uppercase;
+    opacity: 0; animation: fadeIn 1s ease forwards 1.4s;
+  }
+  .scroll-hint {
+    position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+    z-index: 2; color: rgba(255,255,255,0.3); font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase;
+    animation: bounce 2s ease-in-out infinite; white-space: nowrap;
+  }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+  /* ── WISH SECTION ── */
+  .wish-section {
+    width: 100%; max-width: 680px;
+    padding: 60px 20px; text-align: center;
+  }
+  .section-label {
+    color: var(--rose); font-size: 10px;
+    letter-spacing: 4px; text-transform: uppercase;
+    margin-bottom: 28px; opacity: 0.7;
+  }
+  .wish-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(232,160,176,0.2);
+    border-radius: 20px; padding: 36px 24px;
+    position: relative; overflow: hidden;
+  }
+  .wish-card::before {
+    content: '\201C'; position: absolute;
+    top: -20px; left: 14px;
+    font-family: 'Playfair Display', serif;
+    font-size: 110px; color: rgba(232,160,176,0.07); line-height: 1;
+  }
+  .wish-text {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    color: rgba(255,255,255,0.85);
+    font-size: clamp(16px, 4.2vw, 22px);
+    line-height: 1.95; position: relative; z-index: 1;
+  }
+  /* hide <br> on very small phones, let text wrap naturally */
+  @media (max-width: 380px) {
+    .wish-text br { display: none; }
+  }
+  .signature { margin-top: 28px; color: var(--gold); font-size: 13px; letter-spacing: 2px; }
+
+  /* ── GALLERY ── */
+  .gallery-section {
+    width: 100%; max-width: 680px;
+    padding: 0 20px 80px; text-align: center;
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 2 cols on mobile */
+    gap: 10px; margin-top: 28px;
+  }
+  @media (min-width: 500px) {
+    .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .gallery-slot {
+    aspect-ratio: 1; border-radius: 14px;
+    border: 1px solid rgba(232,160,176,0.2);
+    overflow: hidden; position: relative;
+    background: rgba(255,255,255,0.03);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.2); font-size: 11px;
+    letter-spacing: 1px; text-align: center; padding: 8px;
+    transition: transform 0.3s ease;
+  }
+  .gallery-slot:active { transform: scale(0.97); }
+  .gallery-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* ── MUSIC BUTTON ── */
+  #music-btn {
+    position: fixed; bottom: 22px; right: 22px;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(232,160,176,0.15);
+    border: 1px solid rgba(232,160,176,0.4);
+    color: var(--rose); font-size: 22px;
+    cursor: pointer; z-index: 200;
+    display: none; align-items: center; justify-content: center;
+    transition: background 0.3s;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    touch-action: manipulation;
+  }
+  #music-btn.show { display: flex; }
+  #music-btn:active { background: rgba(232,160,176,0.35); transform: scale(0.95); }
+  #music-btn.playing { animation: spin 4s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── HEART TOUCH TRAIL ── */
+  .heart-trail {
+    position: fixed; pointer-events: none; z-index: 999;
+    font-size: 20px; animation: heartFade 1s ease forwards;
+  }
+  @keyframes heartFade {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-50px) scale(0.5); }
+  }
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <div class="envelope" onclick="openCard()">
+    <svg viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="180" height="120" rx="8" fill="#2d1020" stroke="#e8a0b0" stroke-width="1.5"/>
+      <path d="M0 8 L90 70 L180 8" stroke="#e8a0b0" stroke-width="1.5" fill="none"/>
+      <path d="M0 8 L0 112" stroke="#e8a0b0" stroke-width="0.5" opacity="0.3"/>
+      <path d="M180 8 L180 112" stroke="#e8a0b0" stroke-width="0.5" opacity="0.3"/>
+      <circle cx="90" cy="60" r="18" fill="#c2607a" opacity="0.9"/>
+      <text x="90" y="66" text-anchor="middle" font-size="18" fill="white">♡</text>
+    </svg>
+  </div>
+  <p class="tap-hint">tap to open ✦</p>
+</div>
+
+<div class="petals-container" id="petals"></div>
+<canvas id="particles"></canvas>
+<button id="music-btn" onclick="toggleMusic()" aria-label="Toggle music">🎵</button>
+
+<div id="card">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="photo-frame">
+      <img id="hero-photo" src="seangly.jpg" alt="Seangly"
+           onerror="this.style.display='none'; document.getElementById('photo-fallback').style.display='flex';">
+      <div class="photo-placeholder" id="photo-fallback" style="display:none">
+        <span>📸</span>name it<br><strong>seangly.jpg</strong>
+      </div>
+    </div>
+    <div class="hero-text">
+      <p class="happy">Happy</p>
+      <h1 class="birthday-text">Birthday</h1>
+      <p class="name-text">Seangly</p>
+      <div class="divider"></div>
+      <p class="tagline">With all my love &nbsp;✦</p>
+    </div>
+    <div class="scroll-hint">↓ &nbsp; scroll &nbsp; ↓</div>
+  </section>
+
+  <section class="wish-section">
+    <p class="section-label">✦ &nbsp; a message for you &nbsp; ✦</p>
+    <div class="wish-card">
+      <p class="wish-text">
+        On this beautiful day that belongs entirely to you,<br>
+        I want you to know how much light you bring into my world.<br><br>
+        You make every ordinary moment feel like something worth remembering.<br>
+        Your smile, your laugh, your heart — they are my favourite things.<br><br>
+        May this birthday be as wonderful, as warm,<br>
+        and as extraordinary as you are.<br><br>
+        I love you more than I know how to say.
+      </p>
+      <p class="signature">— always yours 🌸</p>
+    </div>
+  </section>
+
+  <section class="gallery-section">
+    <p class="section-label">✦ &nbsp; our moments &nbsp; ✦</p>
+    <div class="gallery-grid">
+      <div class="gallery-slot"><img src="photo1.jpg" onerror="this.parentNode.innerHTML='📷<br><small>photo1.jpg</small>'"></div>
+      <div class="gallery-slot"><img src="photo2.jpg" onerror="this.parentNode.innerHTML='📷<br><small>photo2.jpg</small>'"></div>
+      <div class="gallery-slot"><img src="photo3.jpg" onerror="this.parentNode.innerHTML='📷<br><small>photo3.jpg</small>'"></div>
+      <div class="gallery-slot"><img src="photo4.jpg" onerror="this.parentNode.innerHTML='📷<br><small>photo4.jpg</small>'"></div>
+      <div class="gallery-slot"><img src="photo5.jpg" onerror="this.parentNode.innerHTML='📷<br><small>photo5.jpg</small>'"></div>
+      <div class="gallery-slot"><img src="photo6.jpg" onerror="this.parentNode.innerHTML='📷<br><small>photo6.jpg</small>'"></div>
+    </div>
+  </section>
+</div>
+
+<audio id="bgmusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const petalColors = ['#e8a0b0','#f4c2ce','#d4688a','#fce4ec','#c2607a','#f7b8c8'];
+
+// ── STARS ──
+for (let i = 0; i < 60; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.cssText = `left:${Math.random()*100}vw;top:${Math.random()*100}vh;
+    animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s;`;
+  document.body.appendChild(s);
+}
+
+// ── PETALS ──
+function spawnPetal() {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  const w = 8 + Math.random() * 10;
+  p.style.cssText = `
+    left:${Math.random()*100}vw;
+    background:${petalColors[Math.floor(Math.random()*petalColors.length)]};
+    animation-duration:${6+Math.random()*8}s;
+    animation-delay:${Math.random()*2}s;
+    width:${w}px; height:${w*1.5}px;
+  `;
+  document.getElementById('petals').appendChild(p);
+  setTimeout(() => p.remove(), 14000);
+}
+
+// ── SPARKLE CANVAS ──
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let sparks = [];
+function resizeCanvas() { canvas.width = innerWidth; canvas.height = innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function addSpark(x, y, count = 6) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 1 + Math.random() * 3;
+    sparks.push({
+      x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed - 1.5,
+      life: 1, size: 2+Math.random()*3,
+      color: petalColors[Math.floor(Math.random()*petalColors.length)]
+    });
+  }
+}
+
+function animateSparks() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  sparks = sparks.filter(s => s.life > 0);
+  sparks.forEach(s => {
+    s.x += s.vx; s.y += s.vy; s.vy += 0.06; s.life -= 0.022;
+    ctx.globalAlpha = s.life;
+    ctx.fillStyle = s.color;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animateSparks);
+}
+animateSparks();
+
+// ── HEART TRAIL — works for both mouse and touch ──
+const symbols = ['♡','✿','✦','❀','·'];
+let lastTrailTime = 0;
+
+function spawnHeart(x, y) {
+  const now = Date.now();
+  if (now - lastTrailTime < 180) return;
+  lastTrailTime = now;
+  const h = document.createElement('div');
+  h.className = 'heart-trail';
+  h.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+  h.style.cssText = `left:${x-10}px;top:${y-10}px;color:${petalColors[Math.floor(Math.random()*petalColors.length)]}`;
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 1000);
+}
+
+document.addEventListener('mousemove', e => spawnHeart(e.clientX, e.clientY));
+document.addEventListener('touchmove', e => {
+  const t = e.touches[0];
+  spawnHeart(t.clientX, t.clientY);
+  addSpark(t.clientX, t.clientY, 3);
+}, { passive: true });
+
+// ── FIREWORKS ──
+function firework(x, y) { addSpark(x, y, 22); }
+
+function randomFireworks() {
+  firework(Math.random() * innerWidth, Math.random() * innerHeight * 0.5);
+  setTimeout(randomFireworks, 900 + Math.random() * 2000);
+}
+
+// ── OPEN CARD ──
+function openCard() {
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('petals').classList.add('active');
+
+  for (let i = 0; i < 40; i++) setTimeout(spawnPetal, i * 250);
+  setInterval(spawnPetal, 900);
+
+  document.getElementById('card').classList.add('visible');
+  document.getElementById('music-btn').classList.add('show');
+
+  // burst of fireworks
+  setTimeout(() => {
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => firework(innerWidth*(0.15+Math.random()*0.7), innerHeight*(0.1+Math.random()*0.5)), i*200);
+    }
+    randomFireworks();
+  }, 600);
+
+  // music — on mobile needs user gesture which we have (the tap)
+  const audio = document.getElementById('bgmusic');
+  audio.play().then(() => {
+    document.getElementById('music-btn').classList.add('playing');
+  }).catch(() => {
+    // music not found or blocked — button still shows so she can tap it
+  });
+}
+
+// ── MUSIC TOGGLE ──
+function toggleMusic() {
+  const audio = document.getElementById('bgmusic');
+  const btn = document.getElementById('music-btn');
+  if (audio.paused) {
+    audio.play();
+    btn.classList.add('playing');
+    btn.textContent = '🎵';
+  } else {
+    audio.pause();
+    btn.classList.remove('playing');
+    btn.textContent = '🔇';
+  }
+}
+</script>
+</body>
+</html>
